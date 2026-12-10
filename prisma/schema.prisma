@@ -1,0 +1,324 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String?     @unique
+  phone        String?     @unique
+  passwordHash String
+  role         String      @default("STUDENT") // ADMIN, TEACHER, STUDENT
+  name         String
+  avatar       String?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  
+  student      Student?
+  auditLogs    AuditLog[]
+  announcements Announcement[]
+}
+
+model Student {
+  id                String       @id @default(uuid())
+  admissionNo       String       @unique // e.g. MT-2026-001
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name              String
+  fatherName        String
+  qualification     String
+  domicile          String
+  nicNo             String       // CNIC / Form B
+  gender            String       // Male, Female
+  cellNo            String
+  guardianCellNo    String
+  address           String
+  photoUrl          String?
+  status            String       @default("ACTIVE") // ACTIVE, INACTIVE, COMPLETED
+  durationType      String       @default("Normal") // Normal, Fast Track
+  session           String?      // e.g. "09:00 AM - 09:30 AM"
+  assignedTeacher   String?
+  admissionDate     DateTime     @default(now())
+  notes             String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  enrollments       Enrollment[]
+  batchStudents     BatchStudent[]
+  attendances       Attendance[]
+  payments          Payment[]
+  studentAssessments StudentAssessment[]
+  certificates      Certificate[]
+}
+
+model Course {
+  id          String       @id @default(uuid())
+  courseNo    Int          @unique
+  name        String
+  duration    String       // e.g. "4 Months", "45 Days"
+  feeModel    String       @default("monthly") // monthly, lump_sum, custom
+  feeAmount   Float
+  status      String       @default("active") // active, inactive
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  modules     Module[]
+  enrollments Enrollment[]
+  batches     Batch[]
+  assessments Assessment[]
+  certificates Certificate[]
+}
+
+model Module {
+  id          String   @id @default(uuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  orderIndex  Int      @default(0)
+  monthNumber Int      @default(1) // Month 1, Month 2, or Phase 1
+  description String?
+  createdAt   DateTime @default(now())
+
+  lessons     Lesson[]
+}
+
+model Lesson {
+  id            String   @id @default(uuid())
+  moduleId      String
+  module        Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title         String
+  description   String?
+  orderIndex    Int      @default(0)
+  monthNumber   Int      @default(1)
+  isDemo        Boolean  @default(false) // First 3 classes free
+  videoUrl      String?  // unlisted YouTube link / ID or direct URL
+  durationMins  Int?     @default(30)
+  pdfUrl        String?
+  codeUrl       String?
+  assignmentUrl String?
+  createdAt     DateTime @default(now())
+
+  unlockOverrides UnlockOverride[]
+}
+
+model Enrollment {
+  id                 String       @id @default(uuid())
+  studentId          String
+  student            Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId           String
+  course             Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status             String       @default("active") // active, completed, dropped
+  durationType       String       @default("Normal")
+  assignedTeacher    String?      // Teacher assigned to this specific course enrollment
+  timeSlot           String?      // e.g. "09:00 AM - 09:30 AM"
+  enrolledAt         DateTime     @default(now())
+  completedAt        DateTime?
+  currentMonth       Int          @default(1)
+
+  feePlan            FeePlan?
+  unlockOverrides    UnlockOverride[]
+}
+
+model UnlockOverride {
+  id              String      @id @default(uuid())
+  enrollmentId    String
+  enrollment      Enrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  monthNumber     Int?
+  lessonId        String?
+  lesson          Lesson?     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  isUnlocked      Boolean     @default(true)
+  reason          String?
+  overrideByAdmin String?
+  createdAt       DateTime    @default(now())
+}
+
+model FeePlan {
+  id             String           @id @default(uuid())
+  enrollmentId   String           @unique
+  enrollment     Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  admissionFee   Float            @default(0) // Rs. 1000 charged only once on first enrollment, 0 on re-enrollment
+  monthlyFee     Float            @default(0)
+  totalCourseFee Float            @default(0)
+  discountAmount Float            @default(0)
+  discountReason String?
+  finalTotal     Float            @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  installments   FeeInstallment[]
+}
+
+model FeeInstallment {
+  id          String    @id @default(uuid())
+  feePlanId   String
+  feePlan     FeePlan   @relation(fields: [feePlanId], references: [id], onDelete: Cascade)
+  title       String    // e.g. "Admission + Month 1", "Month 2 Fee"
+  monthNumber Int       @default(1)
+  amount      Float
+  dueDate     DateTime
+  paidAmount  Float     @default(0)
+  status      String    @default("UNPAID") // PAID, PARTIAL, UNPAID, OVERDUE
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  payments    Payment[]
+}
+
+model Payment {
+  id               String          @id @default(uuid())
+  receiptNo        String          @unique // e.g. REC-2026-0001
+  studentId        String
+  student          Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeInstallmentId String?
+  feeInstallment   FeeInstallment? @relation(fields: [feeInstallmentId], references: [id])
+  amount           Float
+  paymentDate      DateTime        @default(now())
+  paymentMethod    String          // CASH, JAZZCASH, EASYPAISA, BANK_TRANSFER
+  referenceNo      String?
+  receivedBy       String?
+  teacherName      String?         // Teacher attributed to this enrollment at time of payment
+  notes            String?
+  createdAt        DateTime        @default(now())
+}
+
+model Batch {
+  id          String         @id @default(uuid())
+  name        String         // e.g. "Python Batch 1"
+  courseId    String
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherName String         // Timetable is per-teacher
+  timeSlot    String         // e.g. "09:00 AM - 09:30 AM"
+  startTime   String         // e.g. "09:00"
+  endTime     String         // e.g. "09:30"
+  daysOfWeek  String         @default("Mon,Tue,Wed,Thu,Fri,Sat")
+  maxStudents Int            @default(20)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+
+  batchStudents BatchStudent[]
+  classSessions ClassSession[]
+}
+
+model BatchStudent {
+  id        String   @id @default(uuid())
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime @default(now())
+
+  @@unique([batchId, studentId])
+}
+
+model ClassSession {
+  id          String       @id @default(uuid())
+  batchId     String
+  batch       Batch        @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  date        DateTime
+  topic       String?
+  status      String       @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED, RESCHEDULED
+  notes       String?
+  createdAt   DateTime     @default(now())
+
+  attendances Attendance[]
+}
+
+model Attendance {
+  id             String       @id @default(uuid())
+  classSessionId String
+  classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status         String       @default("PRESENT") // PRESENT, ABSENT, LATE, LEAVE
+  markedAt       DateTime     @default(now())
+  notes          String?
+
+  @@unique([classSessionId, studentId])
+}
+
+model Assessment {
+  id                 String               @id @default(uuid())
+  courseId           String
+  course             Course               @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title              String
+  passingMarksPercent Float               @default(60.0)
+  durationMins       Int                  @default(20)
+  createdAt          DateTime             @default(now())
+
+  questions          AssessmentQuestion[]
+  studentAssessments StudentAssessment[]
+}
+
+model AssessmentQuestion {
+  id            String     @id @default(uuid())
+  assessmentId  String
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  questionText  String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String     // A, B, C, D
+  explanation   String?
+}
+
+model StudentAssessment {
+  id            String     @id @default(uuid())
+  assessmentId  String
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  scorePercent  Float
+  marksObtained Int
+  totalMarks    Int
+  passed        Boolean
+  completedAt   DateTime   @default(now())
+  certificateId String?
+}
+
+model Certificate {
+  id               String   @id @default(uuid())
+  certificateNo    String   @unique // Board-issued certificate number entered manually
+  studentId        String
+  student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId         String
+  course           Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  issueDate        DateTime @default(now())
+  grade            String?  // Optional grade / division
+  remarks          String?  // Notes/remarks
+  verificationCode String   @unique // Used for lookup / verification
+  createdAt        DateTime @default(now())
+}
+
+model Announcement {
+  id         String   @id @default(uuid())
+  title      String
+  content    String
+  targetRole String   @default("ALL") // ALL, STUDENT, TEACHER
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String
+  adminId   String?
+  admin     User?    @relation(fields: [adminId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

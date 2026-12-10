@@ -1,0 +1,153 @@
+Build a full-stack web application: "Max Tech Computer Institute – Admission, Fee & Learning Management System."
+
+1. Overview
+
+Max Tech Computer Institute (Mingora, Swat, Khyber Pakhtunkhwa, Pakistan) needs one website with two sides:
+
+Admin dashboard to admit students, manage courses, materials (PDF), fees and class schedules.
+Student portal where students watch classes, download materials and see their fee status.
+
+The design should be clean, responsive and mobile-first, since most students will use phones. Currency is PKR (Rs.). Use a professional, modern UI with light and dark modes.
+
+2. Roles
+Admin (owner): full control.
+Student: access only to their own enrolled courses, materials, recordings, schedule and fee ledger.
+Optional later: Teacher role with limited access.
+
+Use secure authentication (email or phone + password, hashed passwords, session/JWT) and role-based access control.
+
+3. Student admission (digital version of our paper form)
+
+The admin can create a student with these fields:
+
+Name, Father's Name, Qualification, Domicile, NIC No., Gender
+Cell No., Father's/Guardian Cell No., Address, Photo upload
+Course(s) selected (checkbox list, a student can take multiple courses)
+Duration type: Normal or Fast Track
+Admission date, signature/date fields (optional), Admission No. (auto-generated), session, assigned teacher
+
+Rules:
+
+A Rs.1,000 non-refundable admission fee plus the first month's fee are collected at admission.
+Generate a printable admission form PDF and a fee receipt PDF (with the institute header, address and phone numbers: 0946-710566, 0346-9470741, 0346-9994799).
+Auto-create student login credentials, which the admin can send via WhatsApp link or SMS.
+4. Course catalog (pre-load as seed data, fully editable by admin)
+#	Course	Duration	Fee
+1	Ethical Hacking	4 Months	8,000/month
+2	Programming Python 3	2 Months	6,000/month
+3	Machine Learning	3 Months	8,000/month
+4	Deep Learning	3 Months	8,000/month
+5	Generative AI	6 Months	8,000/month
+6	AI Based Freelancing	2 Months	8,000/month
+7	Django (Python)	3 Months	6,000/month
+8	UI/UX Designing	3 Months	8,000/month
+9	Web Designing	45 Days	9,000 lump sum
+10	MERN Stack	4 Months	8,000/month
+11	React JS	45 Days	13,000/month
+12	Web Development (Node.JS)	2 Months	6,000/month
+13	3D JS using React	45 Days	12,000 lump sum
+14	Next JS	45 Days	13,000 lump sum
+15	Web Development (PHP)	2 Months	6,000/month
+16	Advance PHP/MySQL	2 Months	6,000/month
+17	MySQL Database	1 Month	6,000/month
+18	Laravel	45 Days	12,000 lump sum
+19	Flutter + Firebase	5 Months	8,000/month
+20	Ajax	1 Month	6,000/month
+21	Tailwind CSS	45 Days	12,000 lump sum
+22	WordPress	45 Days	10,000 lump sum
+23	Programming C++	2 Months	6,000/month
+24	Programming Java	3 Months	7,000/month
+25	C# / Dot.net	3 Months	8,000/month
+26	CodeIgniter Web Framework	45 Days	12,000 lump sum
+27	SEO	2 Months	8,000/month
+28	Google Ads	2 Months	8,000/month
+29	Freelancing	1 Month	6,000/month
+30	Amazon FBA	1 Month	6,000/month
+31	Forex Trading	2 Months	12,000/month
+32	Digital Marketing	2 Months	6,000/month
+33	Project Consultancy	Based on project	Based on project
+
+Each course has a fee model (monthly or lump_sum or custom), a duration, a fee amount, and a status (active/inactive). The admin can add, edit, remove or reorder courses at any time.
+
+5. Course content structure
+
+Each course is organized as Modules → Lessons/Classes, and the admin adds them from the dashboard:
+
+Lesson fields: title, description, order number, PDF/slides, code files, assignments, extra links.
+Group lessons by Month (Month 1, Month 2, …). For 45-day courses, use "Phase 1/Phase 2" or define unlock blocks.
+The admin can add, edit, delete, reorder, hide or publish any material at any time.
+6. Access-lock logic (most important feature)
+
+For each student–course enrollment:
+
+The first 3 classes are free demo classes, unlocked automatically on admission.
+All other lessons are locked until the student pays.
+When the student pays a monthly fee, only that month's block is unlocked: its classes, materials. The next month stays locked until the next payment.
+If a payment is overdue (past the due date plus a configurable grace period, e.g. 3 days), the next month's content stays locked. Already-unlocked content remains accessible, but this is a configurable setting.
+Partial payment support: the admin can record partial payments (e.g. Rs.3,000 of Rs.8,000) and the system tracks the remaining balance. Admin settings:
+A configurable threshold (e.g. unlock when ≥50% is paid), or
+A manual "unlock now" override per student/month for cases of financial hardship.
+For lump-sum courses, allow installment plans (e.g. split Rs.12,000 into 2–3 installments) with content unlocking per installment.
+Admin can manually lock/unlock any lesson or month for any student and add a note (audit log).
+Locked lessons show a lock icon and the message "Pay your monthly fee to unlock."
+7. Fee management (admin)
+Fee ledger per student and per course: total fee, paid, due, due date, status (Paid / Partial / Unpaid / Overdue).
+Record payments: amount, date, method (Cash, JazzCash, Easypaisa, Bank transfer), reference number, received by, notes.
+Auto-generated monthly fee vouchers and receipts (PDF), with a unique receipt number.
+Discounts or concessions per student with a reason.
+Dashboard widgets: today's collection, monthly collection, total pending dues, overdue students list, upcoming due dates.
+Reminder notifications via WhatsApp/SMS/email before and after the due date (message templates the admin can edit).
+Reports: daily/monthly income, defaulters list, course-wise revenue. Export to Excel/PDF.
+8. Class scheduling (admin)
+
+Institute timing: 9:00 AM to 6:00 PM (Mon–Sat configurable; weekly off days and holidays configurable).
+
+Each class session is maximum 30 minutes. Use configurable time slots (e.g. 15/20/30 minutes).
+Different students or groups/batches can have different timings. The admin creates batches, assigns students to batches, and assigns a course, teacher and time slot to each batch.
+Weekly timetable view (day/week calendar) showing all slots between 9 AM and 6 PM, with drag-and-drop to move a class.
+Conflict detection: prevent overlapping classes for the same teacher/room/admin. Show free slots clearly so the admin can manage their own time.
+Configurable break times (lunch, prayer).
+Students see only their own timetable and get reminders (e.g. 30 minutes before class).
+Attendance marking per class (present/absent/late) with attendance percentage per student.
+Support rescheduling and cancelling a class, with notifications to the affected students.
+9. Student portal
+Dashboard: enrolled courses, next class time, fee status, progress.
+Course page with modules and lessons showing unlocked (open) or locked status.
+Video player (with playback speed and resume), downloadable materials where allowed.
+Fee ledger and downloadable receipts.
+Attendance record, announcements, profile page.
+Optional: assignments upload and a Q&A/comments section per lesson.
+10. Admin dashboard
+Overview cards: total students, active courses, today's classes, collection this month, pending dues.
+Students: search/filter/add/edit/delete/export.
+Courses: full CRUD plus module and lesson management and media upload.
+Batches and timetable.
+Fees and payments, reports.
+Announcements, notification settings, activity/audit log, system settings (institute info, unlock rules, grace days, admission fee amount = Rs.1,000).
+Backup and export of data.
+11. Suggested tech stack (change if you prefer)
+Frontend: Next.js (App Router) + Tailwind CSS + shadcn/ui
+Backend: Next.js API routes or Node.js
+Database: PostgreSQL with Prisma ORM (or MySQL)
+Auth: NextAuth/Auth.js or Supabase Auth
+File and video storage: Cloudflare R2 or S3, with Bunny Stream/Mux for videos
+PDF generation: react-pdf or Puppeteer
+Notifications: WhatsApp Cloud API / SMS gateway / email
+Deployment: Vercel or a VPS
+12. Database entities (minimum)
+
+users, students, courses, modules, lessons, materials, enrollments, batches, batch_students, schedules/class_sessions, attendance, fee_plans, fee_installments, payments, receipts, unlock_overrides, announcements, notifications, audit_logs, settings
+
+13. Non-functional requirements
+Secure (HTTPS, input validation, protection of NIC and phone data, rate limiting, video access control).
+Fast on slow mobile networks in Pakistan; low-bandwidth video quality options (360p/480p/720p).
+Option for an Urdu/English interface.
+Clean, well-commented code, environment-variable config, seed script with the course catalog above, and a README with setup instructions.
+14. Deliverables
+Complete working code (frontend, backend, database schema and migrations).
+Seed data (courses above, one admin account, sample students).
+Setup and deployment guide.
+Short admin user guide.
+
+13. Assesments:
+at the end of course students must give an exam in which atleast 60% marks is required for cretification.
