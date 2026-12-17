@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id           String      @id @default(uuid())
+  id           String      @id @default(uuid()) @map("_id")
   email        String?     @unique
   phone        String?     @unique
   passwordHash String
@@ -25,7 +25,7 @@ model User {
 }
 
 model Student {
-  id                String       @id @default(uuid())
+  id                String       @id @default(uuid()) @map("_id")
   admissionNo       String       @unique // e.g. MT-2026-001
   userId            String       @unique
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -58,7 +58,7 @@ model Student {
 }
 
 model Course {
-  id          String       @id @default(uuid())
+  id          String       @id @default(uuid()) @map("_id")
   courseNo    Int          @unique
   name        String
   duration    String       // e.g. "4 Months", "45 Days"
@@ -77,7 +77,7 @@ model Course {
 }
 
 model Module {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   courseId    String
   course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   title       String
@@ -90,7 +90,7 @@ model Module {
 }
 
 model Lesson {
-  id            String   @id @default(uuid())
+  id            String   @id @default(uuid()) @map("_id")
   moduleId      String
   module        Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   title         String
@@ -109,7 +109,7 @@ model Lesson {
 }
 
 model Enrollment {
-  id                 String       @id @default(uuid())
+  id                 String       @id @default(uuid()) @map("_id")
   studentId          String
   student            Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   courseId           String
@@ -127,7 +127,7 @@ model Enrollment {
 }
 
 model UnlockOverride {
-  id              String      @id @default(uuid())
+  id              String      @id @default(uuid()) @map("_id")
   enrollmentId    String
   enrollment      Enrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   monthNumber     Int?
@@ -140,7 +140,7 @@ model UnlockOverride {
 }
 
 model FeePlan {
-  id             String           @id @default(uuid())
+  id             String           @id @default(uuid()) @map("_id")
   enrollmentId   String           @unique
   enrollment     Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   admissionFee   Float            @default(0) // Rs. 1000 charged only once on first enrollment, 0 on re-enrollment
@@ -156,7 +156,7 @@ model FeePlan {
 }
 
 model FeeInstallment {
-  id          String    @id @default(uuid())
+  id          String    @id @default(uuid()) @map("_id")
   feePlanId   String
   feePlan     FeePlan   @relation(fields: [feePlanId], references: [id], onDelete: Cascade)
   title       String    // e.g. "Admission + Month 1", "Month 2 Fee"
@@ -172,7 +172,7 @@ model FeeInstallment {
 }
 
 model Payment {
-  id               String          @id @default(uuid())
+  id               String          @id @default(uuid()) @map("_id")
   receiptNo        String          @unique // e.g. REC-2026-0001
   studentId        String
   student          Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -189,7 +189,7 @@ model Payment {
 }
 
 model Batch {
-  id          String         @id @default(uuid())
+  id          String         @id @default(uuid()) @map("_id")
   name        String         // e.g. "Python Batch 1"
   courseId    String
   course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -207,7 +207,7 @@ model Batch {
 }
 
 model BatchStudent {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   batchId   String
   batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
   studentId String
@@ -218,7 +218,7 @@ model BatchStudent {
 }
 
 model ClassSession {
-  id          String       @id @default(uuid())
+  id          String       @id @default(uuid()) @map("_id")
   batchId     String
   batch       Batch        @relation(fields: [batchId], references: [id], onDelete: Cascade)
   date        DateTime
@@ -231,7 +231,7 @@ model ClassSession {
 }
 
 model Attendance {
-  id             String       @id @default(uuid())
+  id             String       @id @default(uuid()) @map("_id")
   classSessionId String
   classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
   studentId      String
@@ -244,7 +244,7 @@ model Attendance {
 }
 
 model Assessment {
-  id                 String               @id @default(uuid())
+  id                 String               @id @default(uuid()) @map("_id")
   courseId           String
   course             Course               @relation(fields: [courseId], references: [id], onDelete: Cascade)
   title              String
@@ -257,7 +257,7 @@ model Assessment {
 }
 
 model AssessmentQuestion {
-  id            String     @id @default(uuid())
+  id            String     @id @default(uuid()) @map("_id")
   assessmentId  String
   assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   questionText  String
@@ -270,7 +270,7 @@ model AssessmentQuestion {
 }
 
 model StudentAssessment {
-  id            String     @id @default(uuid())
+  id            String     @id @default(uuid()) @map("_id")
   assessmentId  String
   assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   studentId     String
@@ -284,7 +284,7 @@ model StudentAssessment {
 }
 
 model Certificate {
-  id               String   @id @default(uuid())
+  id               String   @id @default(uuid()) @map("_id")
   certificateNo    String   @unique // Board-issued certificate number entered manually
   studentId        String
   student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -298,7 +298,7 @@ model Certificate {
 }
 
 model Announcement {
-  id         String   @id @default(uuid())
+  id         String   @id @default(uuid()) @map("_id")
   title      String
   content    String
   targetRole String   @default("ALL") // ALL, STUDENT, TEACHER
@@ -308,7 +308,7 @@ model Announcement {
 }
 
 model AuditLog {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   action    String
   details   String
   adminId   String?
@@ -317,7 +317,7 @@ model AuditLog {
 }
 
 model Setting {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   key       String   @unique
   value     String
   updatedAt DateTime @updatedAt

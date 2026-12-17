@@ -4,7 +4,7 @@
   "description": "Max Tech Computer Institute – Admission, Fee & Learning Management System",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js"

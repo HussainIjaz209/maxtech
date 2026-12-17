@@ -10,10 +10,10 @@ export async function GET(req: Request) {
     const students = await prisma.student.findMany({
       where: search ? {
         OR: [
-          { name: { contains: search } },
-          { admissionNo: { contains: search } },
-          { cellNo: { contains: search } },
-          { nicNo: { contains: search } }
+          { name: { contains: search, mode: 'insensitive' } },
+          { admissionNo: { contains: search, mode: 'insensitive' } },
+          { cellNo: { contains: search, mode: 'insensitive' } },
+          { nicNo: { contains: search, mode: 'insensitive' } }
         ]
       } : undefined,
       include: {

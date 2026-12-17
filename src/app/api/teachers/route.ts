@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       where: {
         OR: [
           { email: email.trim() },
-          phone ? { phone: phone.trim() } : {}
+          ...(phone?.trim() ? [{ phone: phone.trim() }] : [])
         ]
       }
     });
